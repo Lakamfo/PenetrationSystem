@@ -65,19 +65,40 @@ func setup_bullet_params(p_base_damage: float = 20.0, p_max_distance: float = 20
 	bullet_power = p_bullet_power; max_penetrations = p_max_penetrations
 	min_damage_threshold = p_min_damage
 
-func fire_bullet(origin: Vector3, direction: Vector3, p_max_penetrations: int, _penetration_data: Dictionary):
+func fire_bullet(origin: Vector3, direction: Vector3, p_max_penetrations: int, _penetration_data: Dictionary) -> Array[HitResult]:
 	var bullet_direction: Vector3 = direction.normalized()
+	var hits : Array[HitResult]
 	
 	# Use dictionary to track damaged collisions instead of RID
 	var hit_collisions: Dictionary[int, bool] = {}  # Key: collision_id, Value: true
 	
-	_fire_penetration_ray(origin, bullet_direction, p_max_penetrations, 
-						 base_damage, 0.0, hit_collisions, bullet_power, _penetration_data)
-
-func _fire_penetration_ray(origin: Vector3, direction: Vector3, remaining_penetrations: int,
-						  current_damage: float, traveled_distance: float, 
-						  hit_collisions: Dictionary, remaining_power: float, _penetration_data: Dictionary):
+	_fire_penetration_ray(
+		origin,
+		bullet_direction,
+		p_max_penetrations,
+		base_damage,
+		0.0,
+		hit_collisions,
+		bullet_power,
+		_penetration_data,
+		hits,
+		0
+	)
 	
+	return hits
+
+func _fire_penetration_ray(
+	origin: Vector3,
+	direction: Vector3,
+	remaining_penetrations: int,
+	current_damage: float,
+	traveled_distance: float,
+	hit_collisions: Dictionary,
+	remaining_power: float,
+	_penetration_data: Dictionary,
+	hits: Array[HitResult],
+	penetration_index: int
+) -> void:
 	# Check if damage is critically low - stop the ray
 	if current_damage <= min_damage_threshold:
 		if debug_output:
@@ -111,6 +132,7 @@ func _fire_penetration_ray(origin: Vector3, direction: Vector3, remaining_penetr
 	
 	var hit_position: Vector3 = result.position
 	var collider: Node = result.collider
+	var normal: Vector3 = result.normal
 	var hit_rid: RID = result.rid
 	var collision_id: int = _get_fast_collision_id(result)
 	
@@ -123,7 +145,7 @@ func _fire_penetration_ray(origin: Vector3, direction: Vector3, remaining_penetr
 		
 		_fire_penetration_ray(new_origin, direction, remaining_penetrations,
 							current_damage, s_new_traveled_distance, hit_collisions, 
-							remaining_power, _penetration_data)
+							remaining_power, _penetration_data, hits, penetration_index)
 		return
 	
 	# Mark this collision as processed
@@ -181,6 +203,18 @@ func _fire_penetration_ray(origin: Vector3, direction: Vector3, remaining_penetr
 			exit_position = reverse_hit.position  # Assign to the declared variable
 			thickness = exit_position.distance_to(hit_position)
 			thickness_adjusted_damage = current_damage * _calculate_thickness_damage(thickness, penetration_info, remaining_power)
+		
+		hits.append(
+			HitResult.new(
+				hit_position,
+				normal,
+				collider,
+				current_damage,
+				penetration_index,
+				material_type,
+				traveled_distance,
+				remaining_power
+			))
 	
 	# Apply damage with thickness consideration
 	apply_damage(collider, thickness_adjusted_damage, hit_position)
@@ -216,7 +250,7 @@ func _fire_penetration_ray(origin: Vector3, direction: Vector3, remaining_penetr
 				var new_hit_collisions = hit_collisions.duplicate()
 				
 				_fire_penetration_ray(exit_position + direction * 0.01, direction, new_penetrations,
-									new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data)
+									new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data, hits, penetration_index + 1)
 				return
 	
 	# Check scenario with object ahead
@@ -247,7 +281,7 @@ func _fire_penetration_ray(origin: Vector3, direction: Vector3, remaining_penetr
 			new_hit_collisions[_get_fast_collision_id(forward_hit)] = true
 			
 			_fire_penetration_ray(forward_hit.position + direction * 0.01, direction, new_penetrations,
-								new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data)
+								new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data, hits, penetration_index + 1)
 			return
 	
 	if debug_output:
