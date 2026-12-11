@@ -113,27 +113,29 @@ func _fire_penetration_ray(
 				  [max_penetrations - remaining_penetrations, current_damage, traveled_distance, remaining_power])
 		return
 	
+	
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		origin,
-		origin + direction * (max_distance - traveled_distance)
+		origin + direction * (max_distance - traveled_distance),
+		_collision_mask,
+		exclude_bodies
 	)
-	query.exclude = exclude_bodies
-	query.collision_mask = _collision_mask
 	
 	# HACK: RID sucks with multiple collision shapes on one object
 	# Don't use exclude (except player or other body)(RID) - filter results instead
 	
-	var result: Dictionary = space_state.intersect_ray(query)
-	if result.is_empty():
+	var result := PhysicsIntersectRayResult3D.new()
+	
+	if not space_state.intersect_ray_into(query, result):
 		if debug_output:
-			print("Result: penetrations %d, damage %.1f, distance %.1f, remaining power: %.3f" % 
+			print("Result (no more hits): penetrations %d, damage %.1f, distance %.1f, remaining power: %.3f" % 
 				  [max_penetrations - remaining_penetrations, current_damage, traveled_distance, remaining_power])
 		return
 	
 	var hit_position: Vector3 = result.position
 	var collider: Node = result.collider
 	var normal: Vector3 = result.normal
-	var hit_rid: RID = result.rid
+	var hit_rid: RID = result.collider_rid
 	var collision_id: int = _get_fast_collision_id(result)
 	
 	# Check if we've already hit this specific collision
@@ -169,52 +171,41 @@ func _fire_penetration_ray(
 	})
 	
 	# Calculate thickness-based damage reduction
-	var thickness_adjusted_damage = current_damage
+	var thickness_adjusted_damage := current_damage
 	var thickness: float = 0.0
-	var reverse_hit: Dictionary = {}  # Initialize reverse_hit
-	var exit_position: Vector3 = Vector3.ZERO  # Initialize exit_position
+	var exit_position: Vector3 = Vector3.ZERO
+	var forward_hit := PhysicsIntersectRayResult3D.new()
+	var reverse_hit := PhysicsIntersectRayResult3D.new()
 	
-	# Check if we can determine thickness for damage calculation
+	# Look for another object within the penetration range
 	var forward_check_point: Vector3 = hit_position + direction * penetration_info.max_thickness
-	var forward_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(hit_position, forward_check_point)
-	forward_query.exclude = exclude_bodies
-	forward_query.collision_mask = _collision_mask
+	var forward_query := PhysicsRayQueryParameters3D.create(hit_position, forward_check_point, _collision_mask, exclude_bodies)
+	var has_forward := space_state.intersect_ray_into(forward_query, forward_hit)
+	if has_forward and hit_collisions.has(_get_fast_collision_id(forward_hit)):
+		has_forward = false  # Ignore if we've already hit this collision
 	
-	var forward_hit = space_state.intersect_ray(forward_query)
+	# Check thickness with reverse ray
+	var reverse_query := PhysicsRayQueryParameters3D.create(forward_check_point, hit_position, _collision_mask, exclude_bodies)
+	var has_exit := space_state.intersect_ray_into(reverse_query, reverse_hit) \
+		and not hit_collisions.has(_get_fast_collision_id(reverse_hit)) \
+		and reverse_hit.collider_rid == hit_rid
 	
-	# Filter forward_hit result to avoid repeated collision with same object
-	if forward_hit:
-		var forward_collision_id = _get_fast_collision_id(forward_hit)
-		if hit_collisions.has(forward_collision_id):
-			forward_hit = {}  # Ignore if we've already hit this collision
+	if has_exit:
+		exit_position = reverse_hit.position
+		thickness = exit_position.distance_to(hit_position)
+		thickness_adjusted_damage = current_damage * _calculate_thickness_damage(thickness, penetration_info, remaining_power)
 	
-	if forward_hit.is_empty():
-		# Check thickness with reverse ray
-		var reverse_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(forward_check_point, hit_position)
-		reverse_query.exclude = exclude_bodies
-		reverse_query.collision_mask = _collision_mask
-		reverse_hit = space_state.intersect_ray(reverse_query)  # Assign to the declared variable
-		if reverse_hit:
-			var reverse_collision_id = _get_fast_collision_id(reverse_hit)
-			if hit_collisions.has(reverse_collision_id):
-				reverse_hit = {}  # Ignore if we've already hit
-		
-		if reverse_hit and reverse_hit.get(&"rid", RID()) == hit_rid:
-			exit_position = reverse_hit.position  # Assign to the declared variable
-			thickness = exit_position.distance_to(hit_position)
-			thickness_adjusted_damage = current_damage * _calculate_thickness_damage(thickness, penetration_info, remaining_power)
-		
-		hits.append(
-			HitResult.new(
-				hit_position,
-				normal,
-				collider,
-				current_damage,
-				penetration_index,
-				material_type,
-				traveled_distance,
-				remaining_power
-			))
+	hits.append(
+		HitResult.new(
+			hit_position,
+			normal,
+			collider,
+			current_damage,
+			penetration_index,
+			material_type,
+			traveled_distance,
+			remaining_power
+		))
 	
 	# Apply damage with thickness consideration
 	apply_damage(collider, thickness_adjusted_damage, hit_position)
@@ -230,31 +221,29 @@ func _fire_penetration_ray(
 	var effective_max_thickness = penetration_info.max_thickness * (remaining_power / penetration_info.penetration_cost)
 	var current_max_thickness = min(penetration_info.max_thickness, effective_max_thickness)
 	
-	if forward_hit.is_empty():
-		if reverse_hit and reverse_hit.get(&"rid", RID()) == hit_rid:
-			if thickness <= current_max_thickness:
-				# Successful penetration
-				var penetration_cost: float = (thickness / penetration_info.max_thickness) * penetration_info.penetration_cost
-				var new_remaining_power = remaining_power - penetration_cost
-				var new_damage = thickness_adjusted_damage * penetration_info.damage_multiplier
-				
-				# Check if damage after penetration is too low
-				if new_damage <= min_damage_threshold:
-					if debug_output:
-						print("Penetration stopped: damage too low after penetration (%.3f)" % new_damage)
-					return
-				
-				var new_penetrations = remaining_penetrations - 1
-				var new_traveled = new_traveled_distance + thickness
-				
-				var new_hit_collisions = hit_collisions.duplicate()
-				
-				_fire_penetration_ray(exit_position + direction * 0.01, direction, new_penetrations,
-									new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data, hits, penetration_index + 1)
-				return
+	if not has_forward and has_exit and thickness <= current_max_thickness:
+		# Successful penetration
+		var penetration_cost: float = (thickness / penetration_info.max_thickness) * penetration_info.penetration_cost
+		var new_remaining_power = remaining_power - penetration_cost
+		var new_damage = thickness_adjusted_damage * penetration_info.damage_multiplier
+		
+		# Check if damage after penetration is too low
+		if new_damage <= min_damage_threshold:
+			if debug_output:
+				print("Penetration stopped: damage too low after penetration (%.3f)" % new_damage)
+			return
+		
+		var new_penetrations = remaining_penetrations - 1
+		var new_traveled = new_traveled_distance + thickness
+		
+		var new_hit_collisions = hit_collisions.duplicate()
+		
+		_fire_penetration_ray(exit_position + direction * 0.01, direction, new_penetrations,
+							new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data, hits, penetration_index + 1)
+		return
 	
 	# Check scenario with object ahead
-	if forward_hit and forward_hit.get(&"rid", RID()) != hit_rid:
+	if has_forward and forward_hit.collider_rid != hit_rid:
 		var thickness_to_next_object = hit_position.distance_to(forward_hit.position)
 		
 		if thickness_to_next_object <= current_max_thickness:
@@ -277,8 +266,8 @@ func _fire_penetration_ray(
 			var new_hit_collisions = hit_collisions.duplicate()
 			
 			# Apply damage to object ahead
-			apply_damage(forward_hit.collider, new_damage, forward_hit.position)
 			new_hit_collisions[_get_fast_collision_id(forward_hit)] = true
+			apply_damage(forward_hit.collider, new_damage, forward_hit.position)
 			
 			_fire_penetration_ray(forward_hit.position + direction * 0.01, direction, new_penetrations,
 								new_damage, new_traveled, new_hit_collisions, new_remaining_power, _penetration_data, hits, penetration_index + 1)
@@ -289,11 +278,11 @@ func _fire_penetration_ray(
 			  [max_penetrations - remaining_penetrations, thickness_adjusted_damage, new_traveled_distance, remaining_power])
 
 # Create unique ID for collision based on position and RID
-func _get_fast_collision_id(collision_result: Dictionary) -> int:
+func _get_fast_collision_id(collision_result: PhysicsIntersectRayResult3D) -> int:
 	var pos: Vector3 = collision_result.position
 	# Quantize position to 1mm for grouping close collisions
 	var quantized_pos = Vector3i(pos * 1000.0)
-	var rid_id = collision_result.rid.get_id()
+	var rid_id = collision_result.collider_rid.get_id()
 	
 	return hash(quantized_pos.x ^ quantized_pos.y ^ quantized_pos.z ^ rid_id)
 
@@ -339,8 +328,9 @@ func _calculate_thickness_damage(thickness: float, penetration_info: Dictionary,
 func draw_ray(_from: Vector3, _to: Vector3, _color: Color = Color.RED) -> void:
 	if not debug_draw:
 		return
+	# Deprecated
 	
-	# NOTE: if you wanna look how it works, download Debug Draw 3D in asset library
+	# NOTE: if you wanna look how it works, download Debug Draw by HardPixel in asset store
 	# and uncomment this block
 	# NOTE: Remove if not needed and don`t want to bring Debug Draw 3D to project
 	

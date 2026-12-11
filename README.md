@@ -24,6 +24,7 @@ Performance-optimized for real-time use. Benchmark results (3 penetration levels
 * 8 projectiles × 3 penetrations — ~0.37 ms/frame  
 * 1 projectile × 3 penetrations — ~0.070–0.130 ms/frame
 
+*Note: Benchmarking was performed on Godot 4.5. Godot 4.8+ introduces non-allocating query methods that make raycasts about 9–10x faster in engine microbenchmarks.*
 *Note: Higher penetration count require more calculations (for rays and other parameters). This dependency is non-linear, similar to the relationship with the number of shots per frame.*
 
 *Note: Benchmarking was performed inside the editor*

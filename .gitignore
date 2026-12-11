@@ -14,3 +14,9 @@ export_credentials.cfg
 .mono/
 data_*/
 mono_crash.*.json
+project.godot
+icon.png.import
+addons/penetration_system/icon.png.import
+addons/penetration_system/demo/textures/texture_10.png.import
+addons/penetration_system/demo/textures/texture_07.png.import
+addons/penetration_system/demo/textures/texture_04.png.import

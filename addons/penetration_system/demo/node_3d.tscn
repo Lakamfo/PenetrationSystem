@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://c84s5rmfq7bq1"]
+[gd_scene format=3 uid="uid://c84s5rmfq7bq1"]
 
 [ext_resource type="Script" uid="uid://uuxqm5uacnmp" path="res://addons/penetration_system/demo/node_3d.gd" id="1_i5arm"]
 [ext_resource type="Texture2D" uid="uid://bqvyi21lqpfgt" path="res://addons/penetration_system/demo/textures/texture_04.png" id="2_jka67"]
@@ -59,170 +59,170 @@ albedo_texture = ExtResource("2_jka67")
 uv1_triplanar = true
 texture_filter = 4
 
-[node name="main" type="Node3D"]
+[node name="main" type="Node3D" unique_id=1502614420]
 script = ExtResource("1_i5arm")
 
-[node name="camera_pivot" type="Node3D" parent="."]
+[node name="camera_pivot" type="Node3D" parent="." unique_id=547355718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("3_r3fl7")
 
-[node name="Camera3D" type="Camera3D" parent="camera_pivot"]
+[node name="Camera3D" type="Camera3D" parent="camera_pivot" unique_id=1489923886]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20355663, 0)
 
-[node name="RayCast3D" type="RayCast3D" parent="camera_pivot/Camera3D"]
+[node name="RayCast3D" type="RayCast3D" parent="camera_pivot/Camera3D" unique_id=228131660]
 unique_name_in_owner = true
 target_position = Vector3(0, 0, -10)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=837621620]
 transform = Transform3D(0.8822748, 0, 0.47073472, -0.23901503, 0.8615051, 0.44797406, -0.40554035, -0.5077489, 0.7600842, 0, 0.7882246, 0)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="DirectionalLight3D"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="DirectionalLight3D" unique_id=1779760697]
 environment = SubResource("Environment_i5arm")
 
-[node name="RigidBody3D" type="RigidBody3D" parent="."]
+[node name="RigidBody3D" type="RigidBody3D" parent="." unique_id=1748791981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9392982, 0.65476, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" unique_id=2046492893]
 shape = SubResource("BoxShape3D_i5arm")
 debug_color = Color(1, 0.27058825, 0.69803923, 1)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="RigidBody3D"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RigidBody3D" unique_id=1094879096]
 mesh = SubResource("BoxMesh_4arys")
 
-[node name="concrete_combiner" type="CSGCombiner3D" parent="."]
+[node name="concrete_combiner" type="CSGCombiner3D" parent="." unique_id=1845910364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
 material_override = SubResource("StandardMaterial3D_6iypd")
 use_collision = true
 script = ExtResource("5_i5arm")
 _material = &"concrete"
 
-[node name="CSGBox3D" type="CSGBox3D" parent="concrete_combiner"]
+[node name="CSGBox3D" type="CSGBox3D" parent="concrete_combiner" unique_id=2001555350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D5" type="CSGBox3D" parent="concrete_combiner"]
+[node name="CSGBox3D5" type="CSGBox3D" parent="concrete_combiner" unique_id=1383777021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="concrete_combiner"]
+[node name="CSGBox3D2" type="CSGBox3D" parent="concrete_combiner" unique_id=259525866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -2.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D3" type="CSGBox3D" parent="concrete_combiner"]
+[node name="CSGBox3D3" type="CSGBox3D" parent="concrete_combiner" unique_id=603528834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -3.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D4" type="CSGBox3D" parent="concrete_combiner"]
+[node name="CSGBox3D4" type="CSGBox3D" parent="concrete_combiner" unique_id=271391717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -4.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="Label3D" type="Label3D" parent="concrete_combiner"]
+[node name="Label3D" type="Label3D" parent="concrete_combiner" unique_id=146786289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.270098)
 pixel_size = 0.0018
 text = "concrete"
 font_size = 128
 
-[node name="metal_combiner" type="CSGCombiner3D" parent="."]
+[node name="metal_combiner" type="CSGCombiner3D" parent="." unique_id=2028620830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
 material_override = SubResource("StandardMaterial3D_4arys")
 use_collision = true
 script = ExtResource("5_i5arm")
 _material = &"metal"
 
-[node name="CSGBox3D" type="CSGBox3D" parent="metal_combiner"]
+[node name="CSGBox3D" type="CSGBox3D" parent="metal_combiner" unique_id=1885303298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D5" type="CSGBox3D" parent="metal_combiner"]
+[node name="CSGBox3D5" type="CSGBox3D" parent="metal_combiner" unique_id=1113230770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="metal_combiner"]
+[node name="CSGBox3D2" type="CSGBox3D" parent="metal_combiner" unique_id=501203350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -2.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D3" type="CSGBox3D" parent="metal_combiner"]
+[node name="CSGBox3D3" type="CSGBox3D" parent="metal_combiner" unique_id=1163784716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -3.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D4" type="CSGBox3D" parent="metal_combiner"]
+[node name="CSGBox3D4" type="CSGBox3D" parent="metal_combiner" unique_id=2056528422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -4.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="Label3D" type="Label3D" parent="metal_combiner"]
+[node name="Label3D" type="Label3D" parent="metal_combiner" unique_id=2017561731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.270098)
 pixel_size = 0.0025
 text = "Metal"
 font_size = 128
 
-[node name="thick_wood_combiner" type="CSGCombiner3D" parent="."]
+[node name="thick_wood_combiner" type="CSGCombiner3D" parent="." unique_id=1777537819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
 material_override = SubResource("StandardMaterial3D_jka67")
 use_collision = true
 script = ExtResource("5_i5arm")
 _material = &"wood"
 
-[node name="CSGBox3D" type="CSGBox3D" parent="thick_wood_combiner"]
+[node name="CSGBox3D" type="CSGBox3D" parent="thick_wood_combiner" unique_id=1196437585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.5)
 
-[node name="CSGBox3D5" type="CSGBox3D" parent="thick_wood_combiner"]
+[node name="CSGBox3D5" type="CSGBox3D" parent="thick_wood_combiner" unique_id=1034482374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.5)
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="thick_wood_combiner"]
+[node name="CSGBox3D2" type="CSGBox3D" parent="thick_wood_combiner" unique_id=1051365261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -2.4)
 size = Vector3(1, 1, 0.5)
 
-[node name="CSGBox3D3" type="CSGBox3D" parent="thick_wood_combiner"]
+[node name="CSGBox3D3" type="CSGBox3D" parent="thick_wood_combiner" unique_id=457487826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -3.4)
 size = Vector3(1, 1, 0.5)
 
-[node name="CSGBox3D4" type="CSGBox3D" parent="thick_wood_combiner"]
+[node name="CSGBox3D4" type="CSGBox3D" parent="thick_wood_combiner" unique_id=1706349361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -4.4)
 size = Vector3(1, 1, 0.5)
 
-[node name="Label3D" type="Label3D" parent="thick_wood_combiner"]
+[node name="Label3D" type="Label3D" parent="thick_wood_combiner" unique_id=622425286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.270098)
 pixel_size = 0.0025
 text = "Wood"
 font_size = 128
 
-[node name="floor" type="CSGBox3D" parent="."]
+[node name="floor" type="CSGBox3D" parent="." unique_id=297634224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12556112, 0)
 material_override = SubResource("StandardMaterial3D_i5arm")
 use_collision = true
 size = Vector3(100, 0.25, 100)
 
-[node name="wood_combiner" type="CSGCombiner3D" parent="."]
+[node name="wood_combiner" type="CSGCombiner3D" parent="." unique_id=2116556047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
 material_override = SubResource("StandardMaterial3D_jka67")
 use_collision = true
 script = ExtResource("5_i5arm")
 _material = &"wood"
 
-[node name="CSGBox3D" type="CSGBox3D" parent="wood_combiner"]
+[node name="CSGBox3D" type="CSGBox3D" parent="wood_combiner" unique_id=1222749903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D5" type="CSGBox3D" parent="wood_combiner"]
+[node name="CSGBox3D5" type="CSGBox3D" parent="wood_combiner" unique_id=938478810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="wood_combiner"]
+[node name="CSGBox3D2" type="CSGBox3D" parent="wood_combiner" unique_id=1828114001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -2.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D3" type="CSGBox3D" parent="wood_combiner"]
+[node name="CSGBox3D3" type="CSGBox3D" parent="wood_combiner" unique_id=2025840423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -3.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="CSGBox3D4" type="CSGBox3D" parent="wood_combiner"]
+[node name="CSGBox3D4" type="CSGBox3D" parent="wood_combiner" unique_id=130646963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -4.4)
 size = Vector3(1, 1, 0.25)
 
-[node name="Label3D" type="Label3D" parent="wood_combiner"]
+[node name="Label3D" type="Label3D" parent="wood_combiner" unique_id=1506320428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, -1.270098)
 pixel_size = 0.0025
 text = "Wood"
